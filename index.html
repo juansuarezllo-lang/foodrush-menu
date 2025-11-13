@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodRush 🍔🚀</title>
+    <style>
+        /* Resetear estilos básicos del navegador */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Estilos del cuerpo de la página */
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* ===== ENCABEZADO ===== */
+        header {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== BOTÓN DEL CARRITO ===== */
+        .cart-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .cart-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* ===== FILTROS DE CATEGORÍAS ===== */
+        .categories {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .category-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .category-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* ===== CUADRÍCULA DE PRODUCTOS ===== */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* ===== TARJETA DE CADA PRODUCTO ===== */
+        .food-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .food-card.sold-out {
+            opacity: 0.6;
+        }
+
+        .food-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .food-info {
+            padding: 20px;
+        }
+
+        .food-category {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .food-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .food-description {
+            color: #666;
+            font-size: 0.9em;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        .food-price {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .add-button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .add-button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .add-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .sold-out-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4757;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* ===== MODAL DEL CARRITO ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5em;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .cart-items {
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-quantity {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .remove-button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .cart-total {
+            padding: 20px;
+            border-top: 2px solid #e0e0e0;
+            text-align: right;
+        }
+
+        .total-amount {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .cart-actions {
+            padding: 0 20px 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .clear-button {
+            flex: 1;
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .checkout-button {
+            flex: 2;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .empty-cart {
+            padding: 40px;
+            text-align: center;
+            color: #666;
+        }
+
+        /* ===== NOTIFICACIÓN (TOAST) ===== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive para móviles */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .category-btn {
+                font-size: 0.8em;
+                padding: 8px 15px;
+            }
+            
+            .food-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado -->
+    <header>
+        <div class="header-content">
+            <h1>FoodRush 🍔🚀</h1>
+            <button class="cart-button" onclick="abrirCarrito()">
+                🛒 Carrito
+                <span class="cart-badge" id="cartBadge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Filtros de categorías -->
+    <div class="categories">
+        <button class="category-btn active" onclick="filtrarCategoria('todos', event)">Todos</button>
+        <button class="category-btn" onclick="filtrarCategoria('entradas', event)">Entradas</button>
+        <button class="category-btn" onclick="filtrarCategoria('platos', event)">Platos Principales</button>
+        <button class="category-btn" onclick="filtrarCategoria('pizzas', event)">Pizzas</button>
+        <button class="category-btn" onclick="filtrarCategoria('asiatica', event)">Comida Asiática</button>
+        <button class="category-btn" onclick="filtrarCategoria('mexicana', event)">Comida Mexicana</button>
+        <button class="category-btn" onclick="filtrarCategoria('bebidas', event)">Bebidas</button>
+        <button class="category-btn" onclick="filtrarCategoria('postres', event)">Postres</button>
+    </div>
+
+    <!-- Contenedor de productos -->
+    <div class="container">
+        <div class="food-grid" id="foodGrid"></div>
+    </div>
+
+    <!-- Modal del carrito -->
+    <div class="modal" id="cartModal" onclick="cerrarSiFondoOscuro(event)">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Tu Carrito</h2>
+                <button class="close-button" onclick="cerrarCarrito()">×</button>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-total">
+                <div>Total:</div>
+                <div class="total-amount" id="totalAmount">$0</div>
+            </div>
+            <div class="cart-actions">
+                <button class="clear-button" onclick="vaciarCarrito()">Vaciar Carrito</button>
+                <button class="checkout-button" onclick="realizarPedido()">Realizar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== VARIABLES GLOBALES =====
+        let carrito = [];
+        let categoriaActiva = 'todos';
+
+        // ===== LISTA DE PRODUCTOS =====
+        const productos = [
+            { id: 1, nombre: "Nachos con Queso", descripcion: "Crujientes tortillas con queso fundido, jalapeños y pico de gallo", precio: 12000, imagen: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?w=400", categoria: "entradas" },
+            { id: 2, nombre: "Alitas de Pollo BBQ", descripcion: "12 alitas jugosas en salsa barbacoa con salsa ranch", precio: 18000, imagen: "https://images.unsplash.com/photo-1608039755401-742074f0548d?w=400", categoria: "entradas" },
+            { id: 3, nombre: "Aros de Cebolla", descripcion: "Crujientes aros de cebolla rebozados con salsa especial", precio: 10000, imagen: "https://images.unsplash.com/photo-1639024471283-03518883512d?w=400", categoria: "entradas" },
+            { id: 4, nombre: "Mozzarella Sticks", descripcion: "Bastones de queso mozzarella empanizados con marinara", precio: 14000, imagen: "https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=400", categoria: "entradas" },
+            
+            { id: 5, nombre: "Hamburguesa Clásica", descripcion: "Carne jugosa, lechuga, tomate, cebolla, pepinillos y papas fritas", precio: 20000, imagen: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400", categoria: "platos" },
+            { id: 6, nombre: "Hamburguesa Premium", descripcion: "Doble carne, queso cheddar, tocino, cebolla caramelizada", precio: 28000, imagen: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=400", categoria: "platos" },
+            { id: 7, nombre: "Pollo Crispy", descripcion: "Pechuga de pollo empanizada con ensalada coleslaw y papas", precio: 22000, imagen: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400", categoria: "platos" },
+            { id: 8, nombre: "Hot Dog Especial", descripcion: "Salchicha premium con cebolla, mostaza, ketchup y papitas", precio: 15000, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3jQ_KcwXTrQBhY2MwFTk6-d0kkN8loc4CFw&s", categoria: "platos" },
+            { id: 9, nombre: "Wrap de Pollo", descripcion: "Tortilla con pollo grillado, vegetales frescos y salsa césar", precio: 17000, imagen: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400", categoria: "platos", agotado: true },
+            
+            { id: 10, nombre: "Pizza Margherita", descripcion: "Salsa de tomate, mozzarella fresca, albahaca y aceite de oliva", precio: 25000, imagen: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=400", categoria: "pizzas" },
+            { id: 11, nombre: "Pizza Pepperoni", descripcion: "Salsa de tomate, mozzarella y abundante pepperoni", precio: 27000, imagen: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400", categoria: "pizzas" },
+            { id: 12, nombre: "Pizza Hawaiana", descripcion: "Salsa de tomate, mozzarella, jamón y piña natural", precio: 26000, imagen: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=400", categoria: "pizzas" },
+            
+            { id: 13, nombre: "Sushi Roll Mixto", descripcion: "12 piezas de sushi variado con salmón, atún y aguacate", precio: 32000, imagen: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400", categoria: "asiatica" },
+            { id: 14, nombre: "Ramen Tonkotsu", descripcion: "Fideos en caldo de hueso de cerdo con chashu, huevo y nori", precio: 28000, imagen: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400", categoria: "asiatica" },
+            { id: 15, nombre: "Pad Thai", descripcion: "Fideos de arroz salteados con camarones, tofu y cacahuates", precio: 26000, imagen: "https://images.unsplash.com/photo-1559314809-0d155014e29e?w=400", categoria: "asiatica" },
+            
+            { id: 16, nombre: "Tacos al Pastor", descripcion: "3 tacos con carne al pastor, piña, cebolla y cilantro", precio: 19000, imagen: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400", categoria: "mexicana" },
+            { id: 17, nombre: "Burrito Supreme", descripcion: "Tortilla gigante rellena de carne, frijoles, arroz y guacamole", precio: 23000, imagen: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400", categoria: "mexicana" },
+            { id: 18, nombre: "Quesadilla de Pollo", descripcion: "Tortilla con queso fundido, pollo y chiles", precio: 16000, imagen: "https://images.unsplash.com/photo-1618040996337-56904b7850b9?w=400", categoria: "mexicana" },
+            
+            { id: 19, nombre: "Limonada Natural", descripcion: "Refrescante limonada hecha en casa con hierbabuena", precio: 7000, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdyobL-FiiQ4F-rF6VV77UW9dn4r_API8IVA&s", categoria: "bebidas" },
+            { id: 20, nombre: "Jugo de Naranja", descripcion: "Jugo de naranja natural recién exprimido", precio: 8000, imagen: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400", categoria: "bebidas" },
+            { id: 21, nombre: "Coca Cola", descripcion: "Refrescante bebida gaseosa de 350ml", precio: 5000, imagen: "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=400", categoria: "bebidas" },
+            { id: 22, nombre: "Té Helado", descripcion: "Té helado con limón y menta", precio: 6000, imagen: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400", categoria: "bebidas" },
+            
+            { id: 23, nombre: "Brownie con Helado", descripcion: "Brownie de chocolate caliente con bola de helado de vainilla", precio: 12000, imagen: "https://cloudfront-us-east-1.images.arcpublishing.com/elespectador/BS7XK3UP25GMJO3G5IXXDXCRCE.png", categoria: "postres" },
+            { id: 24, nombre: "Cheesecake de Fresa", descripcion: "Suave cheesecake con salsa de fresas frescas", precio: 14000, imagen: "https://www.splenda.com/wp-content/themes/bistrotheme/assets/recipe-images/strawberry-topped-cheesecake.jpg", categoria: "postres" },
+            { id: 25, nombre: "Tiramisú", descripcion: "Clásico postre italiano con café y mascarpone", precio: 15000, imagen: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400", categoria: "postres" },
+            { id: 26, nombre: "Helado Artesanal", descripcion: "3 bolas de helado artesanal en sabores a elegir", precio: 11000, imagen: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400", categoria: "postres" }
+        ];
+
+        // ===== FUNCIONES =====
+        function formatearPrecio(precio) {
+            return '$' + precio.toLocaleString('es-CO');
+        }
+
+        function mostrarProductos() {
+            const grid = document.getElementById('foodGrid');
+            const productosFiltrados = categoriaActiva === 'todos' 
+                ? productos 
+                : productos.filter(p => p.categoria === categoriaActiva);
+            
+            grid.innerHTML = '';
+            
+            productosFiltrados.forEach(producto => {
+                const tarjeta = document.createElement('div');
+                tarjeta.className = 'food-card' + (producto.agotado ? ' sold-out' : '');
+                
+                tarjeta.innerHTML = `
+                    ${producto.agotado ? '<div class="sold-out-badge">AGOTADO</div>' : ''}
+                    <img src="${producto.imagen}" alt="${producto.nombre}" class="food-image">
+                    <div class="food-info">
+                        <span class="food-category">${producto.categoria}</span>
+                        <h3 class="food-name">${producto.nombre}</h3>
+                        <p class="food-description">${producto.descripcion}</p>
+                        <div class="food-price">${formatearPrecio(producto.precio)}</div>
+                        <button 
+                            class="add-button" 
+                            onclick="agregarAlCarrito(${producto.id})"
+                            ${producto.agotado ? 'disabled' : ''}
+                        >
+                            ${producto.agotado ? '❌ Agotado' : '➕ Agregar al Carrito'}
+                        </button>
+                    </div>
+                `;
+                
+                grid.appendChild(tarjeta);
+            });
+        }
+
+        function filtrarCategoria(categoria, event) {
+            categoriaActiva = categoria;
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            mostrarProductos();
+        }
+
+        function agregarAlCarrito(idProducto) {
+            const producto = productos.find(p => p.id === idProducto);
+            if (!producto) return;
+            
+            const itemExistente = carrito.find(item => item.id === idProducto);
+            
+            if (itemExistente) {
+                itemExistente.cantidad++;
+            } else {
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: producto.precio,
+                    imagen: producto.imagen,
+                    cantidad: 1
+                });
+            }
+            
+            actualizarContadorCarrito();
+            mostrarNotificacion(`${producto.nombre} agregado al carrito! 🛒`);
+        }
+
+        function actualizarContadorCarrito() {
+            const badge = document.getElementById('cartBadge');
+            const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+            badge.textContent = totalItems;
+        }
+
+        function abrirCarrito() {
+            document.getElementById('cartModal').classList.add('active');
+            mostrarItemsCarrito();
+        }
+
+        function cerrarCarrito() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        function cerrarSiFondoOscuro(event) {
+            if (event.target.id === 'cartModal') {
+                cerrarCarrito();
+            }
+        }
+
+        function mostrarItemsCarrito() {
+            const contenedor = document.getElementById('cartItems');
+            
+            if (carrito.length === 0) {
+                contenedor.innerHTML = '<div class="empty-cart">Tu carrito está vacío 🛒</div>';
+                document.getElementById('totalAmount').textContent = '$0';
+                return;
+            }
+            
+            contenedor.innerHTML = '';
+            let total = 0;
+            
+            carrito.forEach(item => {
+                const subtotal = item.precio * item.cantidad;
+                total += subtotal;
+                
+                const itemHTML = document.createElement('div');
+                itemHTML.className = 'cart-item';
+                itemHTML.innerHTML = `
+                    <img src="${item.imagen}" alt="${item.nombre}" class="cart-item-image">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.nombre}</div>
+                        <div class="cart-item-quantity">Cantidad: ${item.cantidad} × ${formatearPrecio(item.precio)}</div>
+                        <div style="font-weight: bold; color: #667eea; margin-top: 5px;">
+                            ${formatearPrecio(subtotal)}
+                        </div>
+                    </div>
+                    <button class="remove-button" onclick="eliminarDelCarrito(${item.id})">
+                        🗑️ Eliminar
+                    </button>
+                `;
+                
+                contenedor.appendChild(itemHTML);
+            });
+            
+            document.getElementById('totalAmount').textContent = formatearPrecio(total);
+        }
+
+        function eliminarDelCarrito(idProducto) {
+            carrito = carrito.filter(item => item.id !== idProducto);
+            actualizarContadorCarrito();
+            mostrarItemsCarrito();
+            mostrarNotificacion('Producto eliminado del carrito');
+        }
+
+        function vaciarCarrito() {
+            if (carrito.length === 0) return;
+            
+            if (confirm('¿Estás seguro de vaciar el carrito?')) {
+                carrito = [];
+                actualizarContadorCarrito();
+                mostrarItemsCarrito();
+                mostrarNotificacion('Carrito vaciado');
+            }
+        }
+
+        function realizarPedido() {
+            if (carrito.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+            
+            alert('¡Pedido realizado con éxito! 🎉\n\nGracias por tu compra.');
+            carrito = [];
+            actualizarContadorCarrito();
+            cerrarCarrito();
+        }
+
+        function mostrarNotificacion(mensaje) {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensaje;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Inicializar
+        mostrarProductos();
+    </script>
+</body>
+</html>
